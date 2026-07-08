@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design Resources — A quiet library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FCFCFB;
+    --ink: #17181C;
+    --muted: #70737A;
+    --faint: #A6A8AE;
+    --hairline: #E9E9E5;
+    --hover: #F4F4F1;
+    --accent: #2C41E8;
+    --display: 'Schibsted Grotesk', -apple-system, sans-serif;
+    --body: 'Inter', -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent); color: #fff; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- Header ---------- */
+  /* ---------- Gradient hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 104px 0 96px; color: #fff;
+    background:
+      radial-gradient(600px 320px at 85% -10%, rgba(177,108,234,0.55), transparent 65%),
+      radial-gradient(560px 320px at 8% 110%, rgba(64,199,255,0.4), transparent 65%),
+      linear-gradient(135deg, #1B2ACB 0%, #2C41E8 48%, #5A4CF0 100%);
+  }
+  @media (min-width: 768px) { .hero { padding: 132px 0 120px; } }
+  .hero h1 {
+    font-family: var(--display); font-weight: 700; letter-spacing: -0.035em;
+    font-size: clamp(40px, 7vw, 68px); line-height: 1.04;
+  }
+  .hero .subtitle {
+    margin: 18px auto 0; max-width: 560px;
+    font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.72);
+  }
+  .hero .subtitle b { color: #fff; font-weight: 600; }
+  .hero .subtitle a { color: #fff; border-bottom: 1px solid rgba(255,255,255,0.35); transition: border-color .15s; }
+  .hero .subtitle a:hover { border-bottom-color: #fff; }
+
+  /* ---------- Floating search bar ---------- */
+  .searchbar-wrap { max-width: 620px; margin: -30px auto 56px; padding: 0 28px; position: relative; z-index: 5; }
+  .searchbar {
+    display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 1px solid var(--hairline); border-radius: 14px;
+    padding: 15px 20px; box-shadow: 0 12px 32px -12px rgba(23,24,28,0.18);
+  }
+  .searchbar svg { width: 17px; height: 17px; color: var(--faint); flex-shrink: 0; }
+  .searchbar input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font: 400 15px var(--body); color: var(--ink); min-width: 0;
+  }
+  .searchbar input::placeholder { color: var(--faint); }
+  .search-count { font-family: var(--mono); font-size: 12px; color: var(--faint); flex-shrink: 0; white-space: nowrap; }
+  .search-count b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- Shelf (proportional strip) ---------- */
+  .shelf-section { padding-bottom: 72px; }
+  .shelf-label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin-bottom: 14px; display: flex; justify-content: space-between; }
+  .shelf { display: flex; gap: 3px; height: 44px; }
+  .shelf button {
+    position: relative; border-radius: 3px; background: var(--ink);
+    opacity: 0.12; transition: opacity .18s, background .18s;
+    min-width: 4px;
+  }
+  .shelf button:hover, .shelf button.active { opacity: 1; background: var(--accent); }
+  .shelf button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+  .shelf-caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 18px; }
+  .shelf-caption b { color: var(--ink); font-weight: 500; }
+  .shelf-caption .clear { color: var(--accent); margin-left: 10px; }
+  .shelf-caption .clear:hover { text-decoration: underline; }
+
+  /* ---------- Directory layout ---------- */
+  .directory { display: grid; grid-template-columns: 1fr; gap: 0 64px; padding-bottom: 96px; }
+  @media (min-width: 900px) { .directory { grid-template-columns: 224px 1fr; } }
+
+  /* TOC */
+  .toc { display: none; }
+  @media (min-width: 900px) {
+    .toc { display: block; position: sticky; top: 28px; align-self: start; max-height: calc(100vh - 56px); overflow-y: auto; scrollbar-width: none; }
+    .toc::-webkit-scrollbar { display: none; }
+  }
+  .toc-title { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin-bottom: 16px; }
+  .toc a {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 5px 0; font-size: 13.5px; color: var(--muted);
+    transition: color .12s;
+  }
+  .toc a .n { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .toc a:hover { color: var(--ink); }
+  .toc a.active { color: var(--accent); }
+  .toc a.active .n { color: var(--accent); }
+  .toc a.dimmed { opacity: 0.35; }
+
+  /* Mobile chips */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 20px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  @media (min-width: 900px) { .chips { display: none; } }
+  .chips button {
+    flex-shrink: 0; padding: 6px 14px; border: 1px solid var(--hairline); border-radius: 999px;
+    font-size: 13px; color: var(--muted); transition: all .15s; white-space: nowrap;
+  }
+  .chips button.active { border-color: var(--accent); color: var(--accent); }
+  .chips button .n { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: 6px; }
+
+  /* Sections & rows */
+  .cat-section { padding-top: 8px; }
+  .cat-section + .cat-section { margin-top: 56px; }
+  .cat-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
+  .cat-head h2 { font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; }
+  .cat-head .n { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .rows { }
+  .row {
+    display: grid; grid-template-columns: 1fr; gap: 2px 32px;
+    padding: 14px 0; border-bottom: 1px solid var(--hairline);
+    position: relative;
+  }
+  @media (min-width: 640px) { .row { grid-template-columns: 220px 1fr; align-items: baseline; } }
+  .row .name { font-weight: 500; font-size: 14.5px; letter-spacing: -0.01em; }
+  .row .name a { display: inline-flex; align-items: center; gap: 6px; transition: color .12s; }
+  .row .name a:hover { color: var(--accent); }
+  .row .name svg { width: 12px; height: 12px; opacity: 0; transform: translate(-2px, 2px); transition: opacity .15s, transform .15s; color: var(--accent); flex-shrink: 0; }
+  .row .name a:hover svg { opacity: 1; transform: translate(0, 0); }
+  .row .desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+  .row mark { background: none; color: var(--accent); font-weight: 500; }
+
+  .empty { padding: 72px 0; color: var(--faint); font-size: 14px; }
+  .empty b { color: var(--muted); font-weight: 500; }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--hairline); padding: 28px 0 48px; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  footer a { border-bottom: 1px solid var(--hairline); transition: all .15s; }
+  footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .footer-mono { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+  /* ---------- Motion ---------- */
+  .fade-in { opacity: 0; transform: translateY(12px); animation: fadeIn .55s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes fadeIn { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="fade-in">Design Resources</h1>
+      <p class="subtitle fade-in" style="animation-delay:.08s">
+        A curated library of <b id="stat-r">0</b> resources across <b id="stat-c">0</b> categories —
+        curated by <a href="https://www.facebook.com/ontor.noyon" target="_blank" rel="noopener noreferrer">Nasimul Huda</a>, Product Designer (UI/UX).
+      </p>
+    </div>
+  </section>
+
+  <div class="searchbar-wrap fade-in" style="animation-delay:.16s">
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="search" placeholder="Search the library" aria-label="Search resources">
+      <div class="search-count" id="header-count"></div>
+    </div>
+  </div>
+
+  <section class="shelf-section wrap fade-in" style="animation-delay:.22s">
+    <div class="shelf-label"><span>The shelf — every category, to scale</span><span id="shelf-hint">Click to filter</span></div>
+    <div class="shelf" id="shelf" role="group" aria-label="Category proportions"></div>
+    <div class="shelf-caption" id="shelf-caption">&nbsp;</div>
+  </section>
+
+  <div class="directory wrap">
+    <nav class="toc" aria-label="Categories">
+      <div class="toc-title">Index</div>
+      <div id="toc-list"></div>
+    </nav>
+    <div>
+      <div class="chips" id="chips"></div>
+      <div id="sections"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>Resources curated by <a href="https://www.facebook.com/ontor.noyon" target="_blank" rel="noopener noreferrer">Nasimul Huda</a>, Product Designer (UI/UX).</span>
+    <span class="footer-mono" id="footer-count"></span>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   DATA — paste your full dataset from client/src/data/resources.ts here.
+   Shape: [{ name: "Category name", resources: [{ name, url, description }] }]
+   Every count on the page is computed from this array automatically.
+   ===================================================================== */
+const categories = [
+  { name: "UX design resources", resources: [
+    { name: "Nielsen Norman Group", url: "https://www.nngroup.com/", description: "Evidence-based UX research, training, and articles from the industry's most cited authority." },
+    { name: "Laws of UX", url: "https://lawsofux.com/", description: "Psychology principles designers can apply to build more intuitive interfaces." },
+    { name: "UX Collective", url: "https://uxdesign.cc/", description: "Curated stories and essays on user experience, visual, and product design." },
+    { name: "Smashing Magazine", url: "https://www.smashingmagazine.com/", description: "In-depth articles on UX, front-end, and interface design craft." },
+    { name: "Growth.Design", url: "https://growth.design/", description: "Product psychology case studies told as comic-style teardowns." },
+    { name: "Baymard Institute", url: "https://baymard.com/", description: "Large-scale e-commerce UX research findings and benchmarks." },
+    { name: "UX Myths", url: "https://uxmyths.com/", description: "Common UX misconceptions debunked with research and evidence." },
+    { name: "Checklist Design", url: "https://www.checklist.design/", description: "Checklists of best practices for pages, flows, and UI elements." },
+    { name: "Humane by Design", url: "https://humanebydesign.com/", description: "Guidance for designing ethical, user-respecting digital products." },
+    { name: "GoodUI", url: "https://goodui.org/", description: "UI patterns backed by A/B test evidence from real experiments." },
+    { name: "UXmatters", url: "https://www.uxmatters.com/", description: "Web magazine with practical insights on UX strategy and practice." },
+  ]},
+  { name: "UI design resources", resources: [
+    { name: "Mobbin", url: "https://mobbin.com/", description: "Searchable library of real mobile and web app screenshots and flows." },
+    { name: "Refactoring UI", url: "https://www.refactoringui.com/", description: "Tactical UI design advice for developers, from the makers of Tailwind." },
+    { name: "UI Patterns", url: "https://ui-patterns.com/", description: "Design pattern library organized by user problems they solve." },
+    { name: "Collect UI", url: "https://collectui.com/", description: "Daily UI inspiration collected from Dribbble, organized by category." },
+    { name: "Page Flows", url: "https://pageflows.com/", description: "Recorded user flow videos from successful products for inspiration." },
+    { name: "Land-book", url: "https://land-book.com/", description: "Gallery of the finest landing pages and product websites." },
+    { name: "Godly", url: "https://godly.website/", description: "Astronomically good web design inspiration, updated daily." },
+    { name: "Lapa Ninja", url: "https://www.lapa.ninja/", description: "Landing page design inspiration and free design books." },
+    { name: "SaaS Landing Page", url: "https://saaslandingpage.com/", description: "Examples of the best SaaS landing page designs by category." },
+  ]},
+  { name: "Design inspiration resources", resources: [
+    { name: "Dribbble", url: "https://dribbble.com/", description: "Community showcase for designers to share shots of their work." },
+    { name: "Behance", url: "https://www.behance.net/", description: "Adobe's platform for full creative portfolios and case studies." },
+    { name: "Awwwards", url: "https://www.awwwards.com/", description: "Awards recognizing the best in web design, creativity, and innovation." },
+    { name: "siteInspire", url: "https://www.siteinspire.com/", description: "Showcase of clean, considered web and interactive design." },
+    { name: "httpster", url: "https://httpster.net/", description: "Totally rocking websites made by people from all over the world." },
+    { name: "Minimal Gallery", url: "https://minimal.gallery/", description: "Hand-picked minimalist website inspiration." },
+    { name: "One Page Love", url: "https://onepagelove.com/", description: "The definitive gallery of one-page websites and templates." },
+    { name: "Muzli", url: "https://muz.li/", description: "Design inspiration feed delivered as a browser extension and site." },
+    { name: "Savee", url: "https://savee.it/", description: "Visual bookmarking tool for collecting and organizing inspiration." },
+    { name: "Cosmos", url: "https://www.cosmos.so/", description: "A calmer place to save and discover visual inspiration." },
+  ]},
+  { name: "Design systems resources", resources: [
+    { name: "Material Design", url: "https://m3.material.io/", description: "Google's open-source design system with guidance and components." },
+    { name: "Apple Human Interface Guidelines", url: "https://developer.apple.com/design/human-interface-guidelines/", description: "Apple's official guidance for designing across its platforms." },
+    { name: "Atlassian Design System", url: "https://atlassian.design/", description: "Design language and components powering Atlassian products." },
+    { name: "Shopify Polaris", url: "https://polaris.shopify.com/", description: "Design system for building consistent Shopify admin experiences." },
+    { name: "IBM Carbon", url: "https://carbondesignsystem.com/", description: "IBM's open-source design system for digital products." },
+    { name: "Ant Design", url: "https://ant.design/", description: "Enterprise UI design language and React component library." },
+    { name: "Microsoft Fluent", url: "https://fluent2.microsoft.design/", description: "Microsoft's cross-platform design system." },
+    { name: "Salesforce Lightning", url: "https://www.lightningdesignsystem.com/", description: "Design system for building Salesforce experiences." },
+    { name: "GOV.UK Design System", url: "https://design-system.service.gov.uk/", description: "Accessible patterns and components for government services." },
+    { name: "Design Systems Repo", url: "https://designsystemsrepo.com/", description: "Collection of design systems, style guides, and pattern libraries." },
+    { name: "The Component Gallery", url: "https://component.gallery/", description: "Components collected from real design systems, compared side by side." },
+  ]},
+  { name: "Accessibility resources", resources: [
+    { name: "WCAG Guidelines", url: "https://www.w3.org/WAI/standards-guidelines/wcag/", description: "The Web Content Accessibility Guidelines — the global standard." },
+    { name: "WebAIM", url: "https://webaim.org/", description: "Accessibility training, articles, and evaluation resources." },
+    { name: "The A11Y Project", url: "https://www.a11yproject.com/", description: "Community-driven effort to make digital accessibility easier." },
+    { name: "WebAIM Contrast Checker", url: "https://webaim.org/resources/contrastchecker/", description: "Test foreground and background color contrast ratios." },
+    { name: "Stark", url: "https://www.getstark.co/", description: "Accessibility tools that plug into Figma, Sketch, and browsers." },
+    { name: "Who Can Use", url: "https://www.whocanuse.com/", description: "Shows how color choices affect people with visual impairments." },
+    { name: "Inclusive Components", url: "https://inclusive-components.design/", description: "Accessible interface component patterns, deeply explained." },
+    { name: "axe DevTools", url: "https://www.deque.com/axe/", description: "Automated accessibility testing tools by Deque." },
+  ]},
+  { name: "Typography resources", resources: [
+    { name: "Google Fonts", url: "https://fonts.google.com/", description: "Free, open-source fonts with easy web embedding." },
+    { name: "Fontshare", url: "https://www.fontshare.com/", description: "Quality fonts, free for personal and commercial use, by ITF." },
+    { name: "Typewolf", url: "https://www.typewolf.com/", description: "What's trending in type — font pairings and recommendations." },
+    { name: "Fonts In Use", url: "https://fontsinuse.com/", description: "Archive of real-world typography indexed by typeface and industry." },
+    { name: "Type Scale", url: "https://typescale.com/", description: "Visual calculator for building harmonious typographic scales." },
+    { name: "Practical Typography", url: "https://practicaltypography.com/", description: "Matthew Butterick's essential guide to better typography." },
+    { name: "Modern Font Stacks", url: "https://modernfontstacks.com/", description: "System font stacks for fast, no-download typography." },
+    { name: "Fontpair", url: "https://www.fontpair.co/", description: "Curated Google Font pairings for your next project." },
+    { name: "Font Squirrel", url: "https://www.fontsquirrel.com/", description: "Free fonts licensed for commercial work." },
+    { name: "Adobe Fonts", url: "https://fonts.adobe.com/", description: "Thousands of fonts included with Creative Cloud." },
+  ]},
+  { name: "Colour resources", resources: [
+    { name: "Coolors", url: "https://coolors.co/", description: "Super-fast color palette generator and explorer." },
+    { name: "Adobe Color", url: "https://color.adobe.com/", description: "Create palettes with color wheel rules and extract themes from images." },
+    { name: "Color Hunt", url: "https://colorhunt.co/", description: "Curated collection of beautiful color palettes." },
+    { name: "Happy Hues", url: "https://www.happyhues.co/", description: "Palette inspiration shown in the context of a real site." },
+    { name: "Realtime Colors", url: "https://www.realtimecolors.com/", description: "Preview your colors and fonts on a live landing page." },
+    { name: "Khroma", url: "https://www.khroma.co/", description: "AI color tool that learns your preferences and generates palettes." },
+    { name: "Radix Colors", url: "https://www.radix-ui.com/colors", description: "Accessible, well-balanced color scales for building UI." },
+    { name: "uiGradients", url: "https://uigradients.com/", description: "Handpicked collection of beautiful color gradients." },
+    { name: "Paletton", url: "https://paletton.com/", description: "Classic color scheme designer built on color theory." },
+  ]},
+  { name: "Icon resources", resources: [
+    { name: "Lucide", url: "https://lucide.dev/", description: "Beautiful, consistent open-source icon toolkit." },
+    { name: "Heroicons", url: "https://heroicons.com/", description: "Hand-crafted SVG icons by the makers of Tailwind CSS." },
+    { name: "Phosphor Icons", url: "https://phosphoricons.com/", description: "Flexible icon family with multiple weights." },
+    { name: "Feather", url: "https://feathericons.com/", description: "Simply beautiful open-source icons." },
+    { name: "Tabler Icons", url: "https://tabler.io/icons", description: "Thousands of free, customizable open-source SVG icons." },
+    { name: "Font Awesome", url: "https://fontawesome.com/", description: "The internet's most popular icon library and toolkit." },
+    { name: "The Noun Project", url: "https://thenounproject.com/", description: "Millions of icons and photos for every idea." },
+    { name: "Iconify", url: "https://iconify.design/", description: "Unified framework with over 200,000 open-source icons." },
+    { name: "Remix Icon", url: "https://remixicon.com/", description: "Open-source neutral-style system icons." },
+    { name: "Flaticon", url: "https://www.flaticon.com/", description: "Huge database of free icons in multiple formats." },
+  ]},
+  { name: "Illustration resources", resources: [
+    { name: "unDraw", url: "https://undraw.co/", description: "Open-source illustrations you can recolor to match your brand." },
+    { name: "Humaaans", url: "https://www.humaaans.com/", description: "Mix-and-match illustration library of people." },
+    { name: "Open Peeps", url: "https://www.openpeeps.com/", description: "Hand-drawn illustration library of characters." },
+    { name: "Blush", url: "https://blush.design/", description: "Customizable illustrations by artists around the world." },
+    { name: "Storyset", url: "https://storyset.com/", description: "Free customizable illustrations with animation options." },
+    { name: "DrawKit", url: "https://www.drawkit.com/", description: "Free and premium vector illustrations and icons." },
+    { name: "Absurd Design", url: "https://absurd.design/", description: "Surrealist illustrations that make your project stand out." },
+    { name: "Ouch! by Icons8", url: "https://icons8.com/illustrations", description: "Free vector illustrations in a wide range of styles." },
+    { name: "ManyPixels Gallery", url: "https://www.manypixels.co/gallery", description: "Free royalty-free illustrations, new ones weekly." },
+  ]},
+  { name: "Stock photo resources", resources: [
+    { name: "Unsplash", url: "https://unsplash.com/", description: "Freely usable, high-resolution photography from creators worldwide." },
+    { name: "Pexels", url: "https://www.pexels.com/", description: "Free stock photos and videos shared by talented creators." },
+    { name: "Pixabay", url: "https://pixabay.com/", description: "Free images, videos, and music, royalty-free." },
+    { name: "Kaboompics", url: "https://kaboompics.com/", description: "Free lifestyle photography with color palettes included." },
+    { name: "StockSnap", url: "https://stocksnap.io/", description: "Hundreds of high-resolution free photos added weekly." },
+    { name: "Rawpixel", url: "https://www.rawpixel.com/", description: "Free and premium stock photos, vectors, and public domain art." },
+    { name: "Nappy", url: "https://nappy.co/", description: "Beautiful photos of Black and Brown people, free to use." },
+    { name: "Generated Photos", url: "https://generated.photos/", description: "AI-generated model photos free of licensing worries." },
+  ]},
+  { name: "UX writing resources", resources: [
+    { name: "UX Writing Hub", url: "https://uxwritinghub.com/", description: "Courses, blog, and resources dedicated to UX writing." },
+    { name: "Daily UX Writing", url: "https://dailyuxwriting.com/", description: "14 days of UX writing challenges delivered to your inbox." },
+    { name: "Readability Guidelines", url: "https://readabilityguidelines.co.uk/", description: "Evidence-based content style guide by Content Design London." },
+    { name: "Mailchimp Content Style Guide", url: "https://styleguide.mailchimp.com/", description: "A benchmark voice-and-tone guide, publicly shared." },
+    { name: "Hemingway Editor", url: "https://hemingwayapp.com/", description: "Makes your writing bold and clear by flagging complexity." },
+    { name: "Grammarly", url: "https://www.grammarly.com/", description: "Writing assistant for grammar, clarity, and tone." },
+    { name: "UX Writers Collective", url: "https://uxwriterscollective.com/", description: "Courses and community for content designers." },
+  ]},
+  { name: "Design tool resources", resources: [
+    { name: "Figma", url: "https://www.figma.com/", description: "Collaborative interface design tool the industry runs on." },
+    { name: "Sketch", url: "https://www.sketch.com/", description: "Mac-native design toolkit for UI work." },
+    { name: "Framer", url: "https://www.framer.com/", description: "Design and publish production-quality sites, no code required." },
+    { name: "Webflow", url: "https://webflow.com/", description: "Visual web development platform for designers." },
+    { name: "Penpot", url: "https://penpot.app/", description: "Open-source design and prototyping platform." },
+    { name: "Canva", url: "https://www.canva.com/", description: "Quick, accessible graphic design for everyone." },
+    { name: "Spline", url: "https://spline.design/", description: "Design and collaborate in 3D, right in the browser." },
+    { name: "Rive", url: "https://rive.app/", description: "Build interactive animations that run anywhere." },
+    { name: "Zeplin", url: "https://zeplin.io/", description: "Organized workspace to publish and hand off designs." },
+    { name: "Lunacy", url: "https://icons8.com/lunacy", description: "Free design software with built-in graphic assets." },
+  ]},
+  { name: "Prototyping resources", resources: [
+    { name: "ProtoPie", url: "https://www.protopie.io/", description: "High-fidelity prototyping for realistic, sensor-driven interactions." },
+    { name: "Principle", url: "https://principleformac.com/", description: "Animated and interactive UI design for Mac." },
+    { name: "Origami Studio", url: "https://origami.design/", description: "Free prototyping tool built and used by Meta designers." },
+    { name: "Axure RP", url: "https://www.axure.com/", description: "UX prototypes, specifications, and diagrams in one tool." },
+    { name: "Marvel", url: "https://marvelapp.com/", description: "Simple design, prototyping, and collaboration platform." },
+    { name: "Balsamiq", url: "https://balsamiq.com/", description: "Rapid low-fidelity wireframing that keeps focus on structure." },
+  ]},
+  { name: "User research resources", resources: [
+    { name: "Maze", url: "https://maze.co/", description: "Rapid testing platform for usability studies and surveys." },
+    { name: "UserTesting", url: "https://www.usertesting.com/", description: "Video-based human insight from real users." },
+    { name: "Hotjar", url: "https://www.hotjar.com/", description: "Heatmaps, recordings, and feedback to understand behavior." },
+    { name: "Dovetail", url: "https://dovetail.com/", description: "Customer insights hub for analyzing research data." },
+    { name: "Optimal Workshop", url: "https://www.optimalworkshop.com/", description: "Card sorting, tree testing, and IA research tools." },
+    { name: "Lyssna", url: "https://www.lyssna.com/", description: "Remote testing platform, formerly UsabilityHub." },
+    { name: "Useberry", url: "https://www.useberry.com/", description: "Prototype testing with rich behavioral analytics." },
+    { name: "Typeform", url: "https://www.typeform.com/", description: "Conversational forms and surveys people enjoy answering." },
+  ]},
+  { name: "Design book resources", resources: [
+    { name: "The Design of Everyday Things", url: "https://en.wikipedia.org/wiki/The_Design_of_Everyday_Things", description: "Don Norman's classic on human-centered design." },
+    { name: "Don't Make Me Think", url: "https://sensible.com/dont-make-me-think/", description: "Steve Krug's common-sense approach to web usability." },
+    { name: "Hooked", url: "https://www.nirandfar.com/hooked/", description: "Nir Eyal on how to build habit-forming products." },
+    { name: "Sprint", url: "https://www.thesprintbook.com/", description: "Solve big problems and test ideas in five days, from GV." },
+    { name: "Shape Up", url: "https://basecamp.com/shapeup", description: "Basecamp's free book on product development cycles." },
+    { name: "About Face", url: "https://en.wikipedia.org/wiki/About_Face_(book)", description: "Alan Cooper's essentials of interaction design." },
+  ]},
+  { name: "Design podcast resources", resources: [
+    { name: "99% Invisible", url: "https://99percentinvisible.org/", description: "Roman Mars on the unnoticed design shaping our world." },
+    { name: "Design Matters", url: "https://www.designmattersmedia.com/", description: "Debbie Millman's long-running interviews with creative leaders." },
+    { name: "UI Breakfast", url: "https://uibreakfast.com/", description: "Conversations on UI/UX, products, and marketing with Jane Portman." },
+    { name: "Design Details", url: "https://designdetails.fm/", description: "Weekly conversation about design process and culture." },
+    { name: "User Defenders", url: "https://userdefenders.com/", description: "Inspiring interviews with UX superheroes." },
+  ]},
+  { name: "Design blog resources", resources: [
+    { name: "A List Apart", url: "https://alistapart.com/", description: "Explores the design, development, and meaning of web content." },
+    { name: "CSS-Tricks", url: "https://css-tricks.com/", description: "Daily articles about CSS, HTML, JavaScript, and web design." },
+    { name: "Airbnb Design", url: "https://airbnb.design/", description: "Stories and thinking from Airbnb's design team." },
+    { name: "Spotify Design", url: "https://spotify.design/", description: "Ideas and processes from the design community at Spotify." },
+    { name: "Dropbox Design", url: "https://dropbox.design/", description: "Writing and work from Dropbox's design org." },
+    { name: "Figma Blog", url: "https://www.figma.com/blog/", description: "Design process, company news, and community stories." },
+    { name: "Intercom Blog", url: "https://www.intercom.com/blog/", description: "Essays on product design, management, and startups." },
+    { name: "Designmodo", url: "https://designmodo.com/", description: "Web design blog, tools, and email builder resources." },
+  ]},
+  { name: "Design newsletter resources", resources: [
+    { name: "Dense Discovery", url: "https://www.densediscovery.com/", description: "Weekly newsletter at the intersection of design and technology." },
+    { name: "UX Design Weekly", url: "https://uxdesignweekly.com/", description: "Hand-picked list of the best UX links every week." },
+    { name: "TLDR Design", url: "https://tldr.tech/design", description: "Daily digest of design news, tools, and inspiration." },
+    { name: "Codrops", url: "https://tympanus.net/codrops/", description: "Web design and development news, tutorials, and demos." },
+    { name: "Nielsen Norman Group Newsletter", url: "https://www.nngroup.com/articles/subscribe/", description: "Weekly UX research findings straight from NN/g." },
+  ]},
+  { name: "Design course resources", resources: [
+    { name: "Interaction Design Foundation", url: "https://www.interaction-design.org/", description: "Affordable, in-depth UX design courses and literature." },
+    { name: "Google UX Design Certificate", url: "https://www.coursera.org/professional-certificates/google-ux-design", description: "Beginner-friendly professional certificate on Coursera." },
+    { name: "Designlab", url: "https://designlab.com/", description: "Mentor-led UX/UI design bootcamps and short courses." },
+    { name: "Memorisely", url: "https://www.memorisely.com/", description: "Live UX/UI design bootcamps with a tight-knit community." },
+    { name: "Shift Nudge", url: "https://shiftnudge.com/", description: "Interface design course to master visual UI skills." },
+    { name: "Uxcel", url: "https://uxcel.com/", description: "Gamified, bite-sized UX design lessons and skill assessments." },
+    { name: "The Futur", url: "https://thefutur.com/", description: "Business and design education for creative professionals." },
+    { name: "DesignCourse", url: "https://designcourse.com/", description: "UI/UX and front-end tutorials by Gary Simon." },
+  ]},
+  { name: "Design community resources", resources: [
+    { name: "ADPList", url: "https://adplist.org/", description: "Free mentorship from design and product leaders worldwide." },
+    { name: "Designer Hangout", url: "https://www.designerhangout.co/", description: "Invite-only Slack network of UX practitioners." },
+    { name: "Design Buddies", url: "https://www.designbuddies.community/", description: "One of the largest design communities on Discord." },
+    { name: "Figma Community", url: "https://www.figma.com/community", description: "Files, plugins, and templates shared by makers." },
+    { name: "IxDA", url: "https://ixda.org/", description: "Global network dedicated to interaction design." },
+    { name: "r/UXDesign", url: "https://www.reddit.com/r/UXDesign/", description: "Reddit's largest community for UX professionals." },
+    { name: "Layers", url: "https://layers.to/", description: "A friendly home for designers to share work." },
+  ]},
+  { name: "Portfolio resources", resources: [
+    { name: "Bestfolios", url: "https://www.bestfolios.com/", description: "Gallery of the best designer portfolios, resumes, and case studies." },
+    { name: "Cofolios", url: "https://cofolios.com/", description: "Portfolios of design interns and new grads at top companies." },
+    { name: "Semplice", url: "https://www.semplice.com/", description: "Portfolio system built on WordPress, made by designers." },
+    { name: "Cargo", url: "https://cargo.site/", description: "Site builder with a distinctly artistic bent." },
+    { name: "UXfolio", url: "https://uxfol.io/", description: "Portfolio builder made specifically for UX designers." },
+  ]},
+  { name: "Design career resources", resources: [
+    { name: "Dribbble Jobs", url: "https://dribbble.com/jobs", description: "Design job board attached to the world's largest design community." },
+    { name: "UX Jobs Board", url: "https://www.uxjobsboard.com/", description: "Dedicated board for UX design, research, and content roles." },
+    { name: "Remote OK — Design", url: "https://remoteok.com/remote-design-jobs", description: "Remote design roles from companies around the world." },
+    { name: "Working Not Working", url: "https://workingnotworking.com/", description: "Where companies find exceptional creative talent." },
+    { name: "If You Could Jobs", url: "https://www.ifyoucouldjobs.com/", description: "Curated creative jobs from It's Nice That." },
+  ]},
+];
+
+/* ---------- Derived ---------- */
+const totalResources = categories.reduce((s, c) => s + c.resources.length, 0);
+const totalCategories = categories.length;
+
+/* ---------- State ---------- */
+let query = "";
+let activeCategory = null; // filter from shelf/chips
+
+/* ---------- Helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const short = (n) => n.replace(" resources", "");
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+
+function highlight(text, q) {
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i === -1) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+
+function filtered() {
+  let list = categories;
+  if (activeCategory) list = list.filter((c) => c.name === activeCategory);
+  if (!query) return list;
+  const q = query.toLowerCase();
+  return list
+    .map((c) => {
+      const resources = c.resources.filter(
+        (r) => r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
+      );
+      return resources.length ? { ...c, resources } : null;
+    })
+    .filter(Boolean);
+}
+
+/* ---------- Render: directory sections ---------- */
+function renderSections() {
+  const data = filtered();
+  const root = $("#sections");
+  const visible = new Set(data.map((c) => c.name));
+  const shown = data.reduce((s, c) => s + c.resources.length, 0);
+
+  if (!data.length) {
+    root.innerHTML = `<div class="empty">Nothing here for <b>"${esc(query)}"</b>${activeCategory ? " in " + esc(short(activeCategory)) : ""}. Try another word, or clear the filter.</div>`;
+  } else {
+    root.innerHTML = data.map((cat) => `
+      <section class="cat-section" id="${slug(cat.name)}" data-cat="${esc(cat.name)}">
+        <div class="cat-head">
+          <h2>${esc(short(cat.name))}</h2>
+          <span class="n">${cat.resources.length}</span>
+        </div>
+        <div class="rows">
+          ${cat.resources.map((r) => `
+            <div class="row">
+              <div class="name"><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${highlight(r.name, query)}${ARROW}</a></div>
+              <div class="desc">${highlight(r.description, query)}</div>
+            </div>`).join("")}
+        </div>
+      </section>`).join("");
+  }
+
+  // Counts
+  $("#header-count").innerHTML = (query || activeCategory)
+    ? `<b>${shown}</b> / ${totalResources}`
+    : `<b>${totalResources}</b> · ${totalCategories}`;
+
+  // TOC dimming
+  document.querySelectorAll("#toc-list a").forEach((a) => {
+    a.classList.toggle("dimmed", (query || activeCategory) ? !visible.has(a.dataset.cat) : false);
+  });
+  // Chips active
+  document.querySelectorAll("#chips button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.cat === activeCategory);
+  });
+  // Shelf active
+  document.querySelectorAll("#shelf button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.cat === activeCategory);
+  });
+  updateCaption();
+  observeSections();
+}
+
+/* ---------- Shelf ---------- */
+function buildShelf() {
+  const shelf = $("#shelf");
+  shelf.innerHTML = categories.map((c) => `
+    <button style="flex:${c.resources.length}"
+            data-cat="${esc(c.name)}"
+            aria-label="${esc(short(c.name))}, ${c.resources.length} resources"></button>`).join("");
+
+  shelf.addEventListener("mouseover", (e) => {
+    const b = e.target.closest("button");
+    if (b) setCaption(b.dataset.cat);
+  });
+  shelf.addEventListener("mouseout", () => updateCaption());
+  shelf.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    activeCategory = activeCategory === b.dataset.cat ? null : b.dataset.cat;
+    renderSections();
+  });
+}
+
+function setCaption(name) {
+  const cat = categories.find((c) => c.name === name);
+  const pct = Math.round((cat.resources.length / totalResources) * 100);
+  $("#shelf-caption").innerHTML = `<b>${esc(short(name))}</b> — ${cat.resources.length} resources · ${pct}%`;
+}
+function updateCaption() {
+  const el = $("#shelf-caption");
+  if (activeCategory) {
+    const cat = categories.find((c) => c.name === activeCategory);
+    el.innerHTML = `Filtered to <b>${esc(short(activeCategory))}</b> · ${cat.resources.length} resources <button class="clear" id="clear-filter">Clear</button>`;
+    $("#clear-filter").addEventListener("click", () => { activeCategory = null; renderSections(); });
+  } else {
+    el.innerHTML = "&nbsp;";
+  }
+}
+
+/* ---------- TOC & chips ---------- */
+function buildNav() {
+  $("#toc-list").innerHTML = categories.map((c) => `
+    <a href="#${slug(c.name)}" data-cat="${esc(c.name)}">
+      <span>${esc(short(c.name))}</span><span class="n">${c.resources.length}</span>
+    </a>`).join("");
+
+  $("#chips").innerHTML = `<button data-cat="">All</button>` + categories.map((c) => `
+    <button data-cat="${esc(c.name)}">${esc(short(c.name))}<span class="n">${c.resources.length}</span></button>`).join("");
+
+  $("#chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    activeCategory = b.dataset.cat || null;
+    renderSections();
+    if (activeCategory) {
+      const el = document.getElementById(slug(activeCategory));
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+    }
+  });
+
+  // TOC click: if a filter/search hides the section, clear it first
+  $("#toc-list").addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    if (a.classList.contains("dimmed")) {
+      e.preventDefault();
+      activeCategory = a.dataset.cat;
+      query = "";
+      $("#search").value = "";
+      renderSections();
+      const el = document.getElementById(slug(a.dataset.cat));
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+    }
+  });
+}
+
+/* ---------- Scroll spy ---------- */
+let spy = null;
+function observeSections() {
+  if (spy) spy.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  const links = [...document.querySelectorAll("#toc-list a")];
+  spy = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        links.forEach((l) => l.classList.toggle("active", l.dataset.cat === en.target.dataset.cat));
+      }
+    });
+  }, { rootMargin: "-15% 0px -75% 0px" });
+  document.querySelectorAll(".cat-section").forEach((s) => spy.observe(s));
+}
+
+/* ---------- Search ---------- */
+$("#search").addEventListener("input", (e) => {
+  query = e.target.value.trim();
+  renderSections();
+});
+
+/* ---------- Counters ---------- */
+function count(el, target) {
+  const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !window.requestAnimationFrame) { el.textContent = target; return; }
+  let t0;
+  const dur = 1100;
+  function tick(ts) {
+    if (!t0) t0 = ts;
+    const p = Math.min((ts - t0) / dur, 1);
+    el.textContent = Math.floor((1 - Math.pow(1 - p, 3)) * target);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- Init ---------- */
+$("#search").placeholder = `Search ${totalResources} resources`;
+$("#footer-count").textContent = `${totalResources} resources · ${totalCategories} categories`;
+count($("#stat-r"), totalResources);
+count($("#stat-c"), totalCategories);
+buildShelf();
+buildNav();
+renderSections();
+</script>
+</body>
+</html>
